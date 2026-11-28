@@ -1,0 +1,75 @@
+# FL MCP Apply Notes
+"""User-triggered Piano Roll import; never touches transport or existing notes."""
+
+import json
+import os
+import time
+
+import flpianoroll as flp
+
+MAILBOX_ROOT = None  # fl-mcp installer setting
+_batch = None
+
+
+def read_batch():
+    if not MAILBOX_ROOT:
+        raise ValueError("Install the FL MCP scripts first.")
+    with open(os.path.join(MAILBOX_ROOT, "score.json"), "rb") as stream:
+        raw = stream.read(8193)
+    if len(raw) > 8192:
+        raise ValueError("Note batch is too large.")
+    batch = json.loads(raw.decode("utf-8"))
+    if type(batch) is not dict or batch.get("version") != 1:
+        raise ValueError("Unsupported note batch.")
+    expires = batch.get("expires_at")
+    if type(expires) not in (int, float) or not time.time() <= expires <= time.time() + 900:
+        raise ValueError("The note batch expired. Stage it again.")
+    label = batch.get("label")
+    notes = batch.get("notes")
+    if (type(label) is not str or not 1 <= len(label) <= 256
+            or type(notes) is not list or not 1 <= len(notes) <= 64):
+        raise ValueError("Invalid note batch.")
+    for note in notes:
+        if (type(note) is not dict or set(note) != {"pitch", "start", "duration"}
+                or not all(type(x) is int for x in note.values())
+                or not 0 <= note["pitch"] <= 127 or not 0 <= note["start"] <= 4095
+                or not 1 <= note["duration"] <= 256):
+            raise ValueError("Invalid staged note.")
+    return batch
+
+
+def createDialog():
+    global _batch
+    _batch = None
+    try:
+        _batch = read_batch()
+        description = "Append " + _batch["label"] + " to this Piano Roll. "
+        description += "Existing notes are not removed. Cancel if this is the wrong pattern."
+    except (OSError, ValueError, RecursionError) as exc:
+        description = "No usable note batch. Stage chords or a melody first. " + str(exc)
+    dialog = flp.ScriptDialog("FL MCP Apply Notes", description)
+    dialog.addInputKnobInt("Start beat (0 = beginning)", 0, 0, 256)
+    dialog.addInputCheckbox("Preview staged notes", False)
+    return dialog
+
+
+def apply(form):
+    # FL owns preview/commit. Don't consume the batch here: FL can call apply
+    # more than once per dialog. Do not use dialogs or wait for I/O in apply.
+    if _batch is None or not form.getInputValue("Preview staged notes"):
+        return
+    ppq = flp.score.PPQ
+    offset = int(form.getInputValue("Start beat (0 = beginning)")) * ppq
+    for data in _batch["notes"]:
+        note = flp.Note()
+        note.number = data["pitch"]
+        start = data["start"]
+        end = start + data["duration"]
+        note.time = offset + round(start * ppq / 16)
+        note.length = max(1, round(end * ppq / 16) - round(start * ppq / 16))
+        note.pan = 0.5
+        note.velocity = 0.8
+        note.release = 0.5
+        note.fcut = 0.5
+        note.fres = 0.5
+        flp.score.addNote(note)

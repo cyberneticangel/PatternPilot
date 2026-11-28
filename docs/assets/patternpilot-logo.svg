@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 176" role="img" aria-labelledby="title desc">
+  <title id="title">PatternPilot</title>
+  <desc id="desc">A violet Piano Roll with mint notes climbing toward a pilot star, beside the PatternPilot wordmark.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#191632"/>
+      <stop offset="1" stop-color="#24204a"/>
+    </linearGradient>
+    <linearGradient id="notes" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#aa8bff"/>
+      <stop offset="1" stop-color="#9cf5cc"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="598" height="174" rx="27" fill="#100e20" stroke="#383052" stroke-width="2"/>
+  <rect x="23" y="23" width="130" height="130" rx="27" fill="url(#panel)" stroke="#53467f" stroke-width="2"/>
+  <path d="M44 59h88M44 79h88M44 99h88M44 119h88M62 49v80m22-80v80m22-80v80m22-80v80"
+        fill="none" stroke="#8d7daf" stroke-opacity=".28"/>
+  <g fill="url(#notes)">
+    <rect x="45" y="109" width="29" height="10" rx="5"/>
+    <rect x="62" y="89" width="36" height="10" rx="5"/>
+    <rect x="86" y="69" width="44" height="10" rx="5"/>
+  </g>
+  <path d="m116 37 3.3 9.7 9.7 3.3-9.7 3.3-3.3 9.7-3.3-9.7-9.7-3.3 9.7-3.3Z" fill="#adf8d7"/>
+  <path d="M173 49v78" fill="none" stroke="#383052" stroke-width="2"/>
+  <text x="194" y="92" fill="#f6f0ff" font-family="system-ui, Segoe UI, sans-serif"
+        font-size="52" font-weight="750" letter-spacing="-2">Pattern<tspan fill="#b4a0ff">Pilot</tspan></text>
+  <text x="196" y="124" fill="#bfb4dd" font-family="system-ui, Segoe UI, sans-serif"
+        font-size="18" font-weight="500" letter-spacing=".4">From prompt to Piano Roll.</text>
+</svg>
